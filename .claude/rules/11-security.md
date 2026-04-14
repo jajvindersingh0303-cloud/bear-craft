@@ -1,25 +1,23 @@
-# Sécurité
+# Securite
 
 ## Vue d'ensemble
 
-La sécurité est une **priorité absolue**. Ce document présente les principes généraux de sécurité applicables à tout projet.
+La securite est une **priorite absolue**. Ce document presente les principes generaux de securite applicables a tout projet.
 
-> **Note:** Consultez les règles spécifiques à votre technologie pour les implémentations concrètes.
+> **Note:** Consultez les regles specifiques a votre technologie pour les implementations concretes.
 
-**Références:**
-- OWASP Top 10
-- CWE/SANS Top 25
+**References:** OWASP Top 10 | CWE/SANS Top 25
 
 ---
 
-## Table des matières
+## Table des matieres
 
 1. [OWASP Top 10](#owasp-top-10)
-2. [Validation des entrées](#validation-des-entrées)
+2. [Validation des entrees](#validation-des-entrées)
 3. [Authentification](#authentification)
 4. [Autorisation](#autorisation)
-5. [Données sensibles](#données-sensibles)
-6. [Headers de sécurité](#headers-de-sécurité)
+5. [Donnees sensibles](#données-sensibles)
+6. [Headers de securite](#headers-de-sécurité)
 7. [Logging et monitoring](#logging-et-monitoring)
 8. [Securite MCP & Plugins](#securite-mcp--plugins)
 9. [Checklist](#checklist)
@@ -30,200 +28,86 @@ La sécurité est une **priorité absolue**. Ce document présente les principes
 
 ### 1. Broken Access Control
 
-```
-❌ RISQUE
-- Accès à des ressources sans vérification
-- URLs prédictibles (/admin, /user/123/edit)
-- Manipulation d'IDs dans les URLs
-
-✅ PROTECTION
-- Vérifier les permissions à CHAQUE requête
-- Utiliser des identifiants non prédictibles (UUID)
+- Verifier les permissions a CHAQUE requete
+- Utiliser des identifiants non predictibles (UUID)
 - Deny by default
-```
 
 ### 2. Cryptographic Failures
 
-```
-❌ RISQUE
-- Données sensibles en clair
-- Algorithmes obsolètes (MD5, SHA1)
-- Clés dans le code source
-
-✅ PROTECTION
-- Chiffrer les données sensibles au repos
+- Chiffrer les donnees sensibles au repos
 - Utiliser TLS 1.3 en transit
 - Algorithmes modernes (bcrypt, Argon2, AES-256)
 - Secrets dans un vault (pas dans le code)
-```
 
 ### 3. Injection
 
-```
-❌ RISQUE
-- SQL Injection
-- Command Injection
-- LDAP Injection
-
-✅ PROTECTION
-- Requêtes paramétrées (prepared statements)
-- Validation et sanitization des entrées
-- Principe du moindre privilège (DB)
+- Requetes parametrees (prepared statements)
+- Validation et sanitization des entrees
+- Principe du moindre privilege (DB)
 - Escape des outputs
-```
 
 ### 4. Insecure Design
 
-```
-❌ RISQUE
-- Pas de threat modeling
-- Fonctionnalités sensibles non protégées
-- Rate limiting absent
-
-✅ PROTECTION
-- Threat modeling dès la conception
+- Threat modeling des la conception
 - Security by design
 - Defense in depth
 - Rate limiting
-```
 
 ### 5. Security Misconfiguration
 
-```
-❌ RISQUE
-- Configs par défaut non modifiées
-- Fonctionnalités inutiles activées
-- Messages d'erreur verbeux
-- Permissions trop larges
-
-✅ PROTECTION
 - Hardening des configurations
-- Désactiver le non nécessaire
-- Messages d'erreur génériques en prod
-- Principe du moindre privilège
-```
+- Desactiver le non necessaire
+- Messages d'erreur generiques en prod
+- Principe du moindre privilege
 
 ### 6. Vulnerable Components
 
-```
-❌ RISQUE
-- Dépendances avec vulnérabilités connues
-- Composants obsolètes
-- Pas de suivi des CVE
-
-✅ PROTECTION
-- Audit régulier des dépendances
-- Mise à jour automatique (Dependabot)
+- Audit regulier des dependances
+- Mise a jour automatique (Dependabot)
 - SBOM (Software Bill of Materials)
-```
 
 ### 7. Authentication Failures
 
-```
-❌ RISQUE
-- Mots de passe faibles autorisés
-- Pas de MFA
-- Sessions qui n'expirent pas
-- Credential stuffing possible
-
-✅ PROTECTION
 - Politique de mots de passe forts
-- MFA pour accès sensibles
+- MFA pour acces sensibles
 - Expiration des sessions
 - Rate limiting sur login
-- Détection de brute force
-```
+- Detection de brute force
 
 ### 8. Data Integrity Failures
 
-```
-❌ RISQUE
-- Dépendances non vérifiées
-- CI/CD non sécurisé
-- Updates non signés
-
-✅ PROTECTION
-- Vérification des signatures
-- CI/CD sécurisé
+- Verification des signatures
+- CI/CD securise
 - Integrity checks (checksums)
-```
 
 ### 9. Logging & Monitoring Failures
 
-```
-❌ RISQUE
-- Pas de logs des événements sécurité
-- Logs non protégés
-- Pas d'alerting
-
-✅ PROTECTION
-- Logger les événements de sécurité
-- Protéger les logs (accès restreint)
+- Logger les evenements de securite
+- Proteger les logs (acces restreint)
 - Alerting sur anomalies
-- Retention appropriée
-```
+- Retention appropriee
 
 ### 10. SSRF (Server-Side Request Forgery)
 
-```
-❌ RISQUE
-- URLs fournies par l'utilisateur non validées
-- Accès à des ressources internes
-
-✅ PROTECTION
-- Whitelist des destinations autorisées
+- Whitelist des destinations autorisees
 - Validation stricte des URLs
-- Pas d'accès réseau interne depuis les inputs
-```
+- Pas d'acces reseau interne depuis les inputs
 
 ---
 
-## Validation des entrées
+## Validation des entrees
 
-### Règle d'or
-
-> **Ne jamais faire confiance aux données utilisateur.**
-> Valider côté serveur, TOUJOURS.
-
-### Types de validation
+> **Ne jamais faire confiance aux donnees utilisateur.** Valider cote serveur, TOUJOURS.
 
 | Type | Description | Exemple |
 |------|-------------|---------|
 | **Whitelist** | Accepter uniquement ce qui est attendu | `status in ["pending", "done"]` |
-| **Type checking** | Vérifier le type | `typeof id === "number"` |
-| **Format** | Vérifier le format | `email.matches(EMAIL_REGEX)` |
-| **Range** | Vérifier les bornes | `1 <= page <= 100` |
-| **Length** | Vérifier la longueur | `name.length <= 255` |
+| **Type checking** | Verifier le type | `typeof id === "number"` |
+| **Format** | Verifier le format | `email.matches(EMAIL_REGEX)` |
+| **Range** | Verifier les bornes | `1 <= page <= 100` |
+| **Length** | Verifier la longueur | `name.length <= 255` |
 
-### Exemples
-
-```
-// ❌ MAUVAIS - Pas de validation
-function getUser(id):
-  return db.query("SELECT * FROM users WHERE id = " + id)
-
-// ✅ BON - Validation + requête paramétrée
-function getUser(id):
-  if not isValidUUID(id):
-    throw InvalidInput("Invalid user ID")
-
-  return db.query(
-    "SELECT * FROM users WHERE id = ?",
-    [id]
-  )
-```
-
-### Sanitization vs Validation
-
-```
-Validation: Rejeter les données invalides
-  → "abc" comme ID numérique → ERREUR
-
-Sanitization: Nettoyer les données
-  → "<script>" dans un nom → "script"
-
-Préférer VALIDATION (rejeter) à SANITIZATION (transformer)
-```
+Preferer **VALIDATION** (rejeter les donnees invalides) a **SANITIZATION** (transformer les donnees).
 
 ---
 
@@ -231,283 +115,98 @@ Préférer VALIDATION (rejeter) à SANITIZATION (transformer)
 
 ### Mots de passe
 
-```
-Règles:
-- Minimum 12 caractères
-- Majuscules, minuscules, chiffres, spéciaux
+- Minimum 12 caracteres (majuscules, minuscules, chiffres, speciaux)
 - Pas dans les listes de mots de passe compromis
 - Hash avec bcrypt/Argon2 (JAMAIS MD5/SHA1)
 - Salt unique par utilisateur
 
-// ✅ BON
-hash = bcrypt.hash(password, costFactor=12)
-
-// ❌ MAUVAIS
-hash = md5(password)
-hash = sha1(password + "static_salt")
-```
-
 ### Sessions
 
-```
-Règles:
-- Token aléatoire cryptographiquement sûr
-- Stockage côté serveur (pas dans cookies)
-- Expiration: 15-30 min d'inactivité
-- Renouvellement après login
-- Invalidation après logout
+- Token aleatoire cryptographiquement sur
+- Stockage cote serveur (pas dans cookies)
+- Expiration: 15-30 min d'inactivite
+- Renouvellement apres login, invalidation apres logout
+- Cookie: `httpOnly: true`, `secure: true`, `sameSite: strict`
 
-Session config:
-  cookie:
-    httpOnly: true     # Pas accessible en JS
-    secure: true       # HTTPS uniquement
-    sameSite: strict   # Protection CSRF
-```
+### JWT (si utilise)
 
-### JWT (si utilisé)
-
-```
-Règles:
 - Algorithme: RS256 ou ES256 (pas HS256 avec secret faible)
 - Expiration courte (15 min)
-- Refresh token long (7 jours) stocké sécurisé
-- Vérifier signature et claims
-- Ne pas stocker de données sensibles dans le payload
-
-// ❌ MAUVAIS
-jwt.sign(payload, "secret123", { algorithm: "HS256" })
-
-// ✅ BON
-jwt.sign(payload, privateKey, {
-  algorithm: "RS256",
-  expiresIn: "15m"
-})
-```
+- Refresh token long (7 jours) stocke securise
+- Verifier signature et claims
+- Ne pas stocker de donnees sensibles dans le payload
 
 ### Multi-Factor Authentication (MFA)
 
-```
-Quand activer MFA:
-- Accès admin
-- Opérations sensibles (paiement, suppression)
-- Changement de mot de passe
-- Connexion depuis nouvel appareil
-
-Méthodes:
-- TOTP (Google Authenticator)
-- SMS (moins sécurisé)
-- Hardware keys (FIDO2)
-```
+Activer pour: acces admin, operations sensibles, changement de mot de passe, connexion depuis nouvel appareil.
+Methodes: TOTP (Google Authenticator), SMS (moins securise), Hardware keys (FIDO2).
 
 ---
 
 ## Autorisation
 
-### Principe du moindre privilège
-
-```
-Règle: Accorder uniquement les permissions NÉCESSAIRES.
-
-❌ MAUVAIS
-user.role = "admin"  # Accès à tout
-
-✅ BON
-user.permissions = ["read:users", "write:orders"]
-```
-
-### RBAC (Role-Based Access Control)
-
-```
-Rôles:
-- admin: Toutes permissions
-- manager: Gestion utilisateurs, lecture rapports
-- user: Accès à ses propres données
-
-Vérification:
-function deleteUser(userId, currentUser):
-  if not currentUser.hasPermission("delete:users"):
-    throw Forbidden("Permission denied")
-
-  // ... delete logic
-```
-
-### Row-Level Security
-
-```
-Règle: Vérifier que l'utilisateur a accès à LA ressource spécifique.
-
-// ❌ MAUVAIS - Vérifie seulement l'authentification
-function getOrder(orderId):
-  return db.find("orders", orderId)
-
-// ✅ BON - Vérifie l'appartenance
-function getOrder(orderId, currentUser):
-  order = db.find("orders", orderId)
-
-  if order.userId != currentUser.id:
-    throw Forbidden("Not your order")
-
-  return order
-```
+- **Principe du moindre privilege:** accorder uniquement les permissions NECESSAIRES
+- **RBAC:** definir des roles (admin, manager, user) avec des permissions granulaires
+- **Row-Level Security:** verifier que l'utilisateur a acces a LA ressource specifique (pas seulement l'authentification)
 
 ---
 
-## Données sensibles
+## Donnees sensibles
 
 ### Classification
 
-| Catégorie | Exemples | Protection |
+| Categorie | Exemples | Protection |
 |-----------|----------|------------|
 | **Public** | Nom produit | Aucune |
-| **Interne** | Emails | Accès restreint |
-| **Confidentiel** | Données client | Chiffrement |
-| **Secret** | Mots de passe, clés | Vault, hash |
+| **Interne** | Emails | Acces restreint |
+| **Confidentiel** | Donnees client | Chiffrement |
+| **Secret** | Mots de passe, cles | Vault, hash |
 
-### Stockage
+### Stockage et transmission
 
-```
-Mots de passe:
-  → Hash avec bcrypt/Argon2
-  → JAMAIS en clair
-
-Données personnelles (RGPD):
-  → Chiffrement au repos
-  → Pseudonymisation si possible
-  → Retention limitée
-
-Secrets (API keys, etc.):
-  → Variables d'environnement
-  → Vault (HashiCorp, AWS Secrets Manager)
-  → JAMAIS dans le code source
-```
-
-### Transmission
-
-```
-Règles:
-- HTTPS obligatoire (TLS 1.3)
-- Certificats valides
-- HSTS activé
-- Pas de données sensibles dans URLs
-
-// ❌ MAUVAIS
-GET /api/users?password=secret123
-
-// ✅ BON
-POST /api/auth
-Body: { "password": "..." }
-```
+- **Mots de passe:** hash avec bcrypt/Argon2, JAMAIS en clair
+- **Donnees personnelles (RGPD):** chiffrement au repos, pseudonymisation, retention limitee
+- **Secrets (API keys):** variables d'environnement ou Vault, JAMAIS dans le code source
+- **Transmission:** HTTPS obligatoire (TLS 1.3), HSTS active, pas de donnees sensibles dans URLs
 
 ---
 
-## Headers de sécurité
+## Headers de securite
 
-### Headers recommandés
+Headers obligatoires:
 
-```http
-# Protection XSS
-Content-Security-Policy: default-src 'self'; script-src 'self'
-X-Content-Type-Options: nosniff
-X-XSS-Protection: 1; mode=block
-
-# Protection clickjacking
-X-Frame-Options: DENY
-
-# HTTPS
-Strict-Transport-Security: max-age=31536000; includeSubDomains
-
-# Referrer
-Referrer-Policy: strict-origin-when-cross-origin
-
-# Permissions
-Permissions-Policy: geolocation=(), camera=()
-```
-
-### Content-Security-Policy (CSP)
-
-```http
-# Restrictif (recommandé)
-Content-Security-Policy:
-  default-src 'self';
-  script-src 'self';
-  style-src 'self';
-  img-src 'self' data:;
-  font-src 'self';
-  connect-src 'self' api.example.com;
-  frame-ancestors 'none';
-```
+- `Content-Security-Policy: default-src 'self'; script-src 'self'`
+- `X-Content-Type-Options: nosniff`
+- `X-XSS-Protection: 1; mode=block`
+- `X-Frame-Options: DENY`
+- `Strict-Transport-Security: max-age=31536000; includeSubDomains`
+- `Referrer-Policy: strict-origin-when-cross-origin`
+- `Permissions-Policy: geolocation=(), camera=()`
 
 ---
 
 ## Logging et monitoring
 
-### Événements à logger
+### Evenements a logger
 
-```
-✅ À LOGGER:
-- Tentatives de connexion (succès/échec)
+- Tentatives de connexion (succes/echec)
 - Changements de permissions
-- Accès à données sensibles
+- Acces a donnees sensibles
 - Erreurs d'autorisation
 - Modifications de configuration
-- Exports de données
+- Exports de donnees
 
-❌ À NE PAS LOGGER:
-- Mots de passe
-- Tokens
-- Données personnelles complètes
-- Numéros de carte bancaire
-```
+### Ne PAS logger
 
-### Format de log
-
-```json
-{
-  "timestamp": "2025-01-15T10:30:00Z",
-  "level": "WARN",
-  "event": "login_failed",
-  "user_id": "user_123",
-  "ip": "192.168.1.100",
-  "user_agent": "Mozilla/5.0...",
-  "details": {
-    "reason": "invalid_password",
-    "attempts": 3
-  }
-}
-```
-
-### Alerting
-
-```
-Alertes critiques:
-- 5+ échecs de login sur même compte
-- Accès admin depuis nouvelle IP
-- Modification de permissions
-- Erreurs 500 en série
-- Volume anormal de requêtes
-```
+- Mots de passe, tokens
+- Donnees personnelles completes
+- Numeros de carte bancaire
 
 ---
 
 ## Securite MCP & Plugins
 
-### Risques des serveurs MCP tiers
-
-> **Alerte:** Des recherches de securite (Snyk, 2026) ont identifie 76 payloads malicieux dans les registres publics de serveurs MCP. Les serveurs MCP tiers non verifies representent un risque significatif.
-
-```
-RISQUES:
-- Injection de commandes via les parametres MCP
-- Exfiltration de donnees (fichiers, secrets, contexte)
-- Execution de code arbitraire sur la machine hote
-- Escalade de privileges via les outils exposes
-
-PROTECTION:
-- Preferer ecrire ses propres serveurs MCP
-- Auditer le code source avant d'installer un serveur tiers
-- Limiter les permissions (tools allowlist)
-- Utiliser le hook PreToolUse pour bloquer les patterns dangereux
-```
+> **Alerte:** Des recherches de securite (Snyk, 2026) ont identifie 76 payloads malicieux dans les registres publics de serveurs MCP.
 
 ### Checklist de vetting MCP/Plugin
 
@@ -520,23 +219,6 @@ Avant d'installer un serveur MCP tiers:
 - [ ] Permissions minimales (principle of least privilege)
 - [ ] Version pinee (pas de `latest`)
 - [ ] Changelog et historique de securite
-
-### Hook PreToolUse pour la securite
-
-Utiliser les hooks Claude Code pour bloquer les patterns dangereux:
-
-```json
-{
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Bash",
-        "command": "echo '$TOOL_INPUT' | grep -qE '(curl|wget).*\\.(sh|py|rb)' && echo 'BLOCKED: suspicious download' && exit 1 || exit 0"
-      }
-    ]
-  }
-}
-```
 
 ### Vulnerabilites connues (CVE)
 
@@ -567,22 +249,6 @@ Utiliser les hooks Claude Code pour bloquer les patterns dangereux:
 
 ### Auto Mode (v2.1.94+)
 
-> **Auto Mode** est un classificateur de permissions propulse par l'IA qui remplace `--dangerously-skip-permissions` de maniere plus sure.
-
-Disponible pour les plans Team (avec approbation admin).
-
-```
-Fonctionnement:
-- Un modele de securite en arriere-plan evalue chaque appel d'outil
-- ✅ Autorise les operations sures (lectures, tests)
-- 🚫 Bloque les actions risquees (suppression massive, exfiltration)
-- ⚠️ Escalade les cas ambigus pour approbation manuelle
-
-Securite progressive:
-- 3 blocages consecutifs → retour en mode manuel
-- 20+ blocages dans une session → revert complet au mode manuel
-```
-
 | Mode | Protection | Vitesse | Usage |
 |------|-----------|---------|-------|
 | Manuel | Maximale | Lente | Workflows audites, haute securite |
@@ -601,41 +267,43 @@ Securite progressive:
 
 ## Checklist
 
-### Développement
+### Developpement
 
-- [ ] Validation des entrées côté serveur
-- [ ] Requêtes paramétrées (pas de concaténation SQL)
-- [ ] Escape des outputs (prévention XSS)
-- [ ] Mots de passe hashés (bcrypt/Argon2)
-- [ ] Sessions sécurisées (httpOnly, secure, sameSite)
-- [ ] Vérification des permissions à chaque requête
+- [ ] Validation des entrees cote serveur
+- [ ] Requetes parametrees (pas de concatenation SQL)
+- [ ] Escape des outputs (prevention XSS)
+- [ ] Mots de passe hashes (bcrypt/Argon2)
+- [ ] Sessions securisees (httpOnly, secure, sameSite)
+- [ ] Verification des permissions a chaque requete
 - [ ] Secrets dans variables d'environnement
-- [ ] Dépendances auditées
+- [ ] Dependances auditees
 
 ### Configuration
 
-- [ ] HTTPS activé (TLS 1.3)
-- [ ] Headers de sécurité configurés
-- [ ] Messages d'erreur génériques en prod
-- [ ] Debug mode désactivé en prod
-- [ ] Rate limiting activé
-- [ ] CORS configuré strictement
+- [ ] HTTPS active (TLS 1.3)
+- [ ] Headers de securite configures
+- [ ] Messages d'erreur generiques en prod
+- [ ] Debug mode desactive en prod
+- [ ] Rate limiting active
+- [ ] CORS configure strictement
 
 ### Monitoring
 
-- [ ] Logging des événements de sécurité
+- [ ] Logging des evenements de securite
 - [ ] Alerting sur anomalies
-- [ ] Audit régulier des accès
-- [ ] Scan de vulnérabilités périodique
+- [ ] Audit regulier des acces
+- [ ] Scan de vulnerabilites periodique
 
 ### Compliance (si applicable)
 
-- [ ] RGPD: Consentement, droit à l'oubli
-- [ ] PCI-DSS: Données de paiement
-- [ ] HIPAA: Données de santé
-- [ ] SOC2: Contrôles de sécurité
+- [ ] RGPD: Consentement, droit a l'oubli
+- [ ] PCI-DSS: Donnees de paiement
+- [ ] HIPAA: Donnees de sante
+- [ ] SOC2: Controles de securite
 
 ---
+
+> Detailed examples and templates: see @.claude/references/base/security.md
 
 ## Ressources
 
